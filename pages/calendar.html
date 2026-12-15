@@ -224,7 +224,7 @@
 
             <div class="cal-views" id="calViews">
                 <button type="button" class="cal-view-btn" data-view="month">Mês</button>
-                <button type="button" class="cal-view-btn active" data-view="week">Semana</button>
+                <button type="button" class="cal-view-btn active" data-view="week" aria-label="Semana">Semana</button>
                 <button type="button" class="cal-view-btn" data-view="day">Dia</button>
             </div>
         </header>
@@ -239,6 +239,11 @@
                     <button type="button" id="calToday" class="cal-today">Hoje</button>
                     <button type="button" id="calNext" aria-label="Próximo"><i data-lucide="chevron-right"></i></button>
                 </div>
+            </div>
+            <div class="cal-legend" aria-label="Legenda das tarefas">
+                <span class="cal-legend-item done"><i></i>Concluída</span>
+                <span class="cal-legend-item pending"><i></i>Pendente</span>
+                <span class="cal-legend-item overdue"><i></i>Atrasada</span>
             </div>
             <div id="calBody"></div>
         </section>

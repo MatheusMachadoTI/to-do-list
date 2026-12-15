@@ -29,6 +29,21 @@ const totalCount =
         "totalCount"
     );
 
+const mobileCompletedCount =
+    document.getElementById(
+        "mobileCompletedCount"
+    );
+
+const mobilePendingCount =
+    document.getElementById(
+        "mobilePendingCount"
+    );
+
+const mobileTotalCount =
+    document.getElementById(
+        "mobileTotalCount"
+    );
+
 const dashboardTasks =
     document.getElementById(
         "dashboardTasks"
@@ -311,6 +326,27 @@ function updateStatistics() {
 
         pendingCount.textContent =
             pending;
+
+    }
+
+    if (mobileCompletedCount) {
+
+        mobileCompletedCount.textContent =
+            completed;
+
+    }
+
+    if (mobilePendingCount) {
+
+        mobilePendingCount.textContent =
+            pending;
+
+    }
+
+    if (mobileTotalCount) {
+
+        mobileTotalCount.textContent =
+            total;
 
     }
 

@@ -64,7 +64,15 @@
 .cal-task.done .cal-task-title { text-decoration: line-through; opacity: .85; }
 .cal-task-time { font-size: .68rem; opacity: .9; display: block; }
 .cal-task-title { font-size: .8rem; font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-task-status { display: inline-block; margin-top: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: .62rem; font-weight: 700; line-height: 1.35; }
 .cal-empty { font-size: .85rem; color: var(--text-secondary); padding: 8px; }
+
+.cal-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: -4px 0 18px; }
+.cal-legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: .72rem; font-weight: 600; }
+.cal-legend-item i { width: 10px; height: 10px; border-radius: 50%; }
+.cal-legend-item.done i { background: var(--g-completed); }
+.cal-legend-item.pending i { background: var(--g-high); }
+.cal-legend-item.overdue i { background: var(--g-overdue); }
 
 /* Modal */
 .cal-modal { position: fixed; inset: 0; background: rgba(15,15,30,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }

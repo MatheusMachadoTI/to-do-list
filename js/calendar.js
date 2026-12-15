@@ -20,6 +20,7 @@ let tasks = obterTarefasUsuario();
 let view = "week";
 let current = new Date();
 current.setHours(0, 0, 0, 0);
+let mobileSelectedDate = null;
 
 const HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 06h - 23h
 const DOW = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -97,9 +98,16 @@ function toggleTask(id, occurrenceDate) {
 // ---------- componentes ----------
 function taskCard(t, now) {
     const cls = taskStatus(t, now);
+    const statusText = {
+        done: "Concluída",
+        pending: "Pendente",
+        overdue: "Atrasada"
+    }[cls];
+
     return `<button type="button" class="cal-task ${cls}" data-open="${t.id}" data-date="${t.date}">
         <span class="cal-task-time">${esc(t.time || "")}${t.completed ? " ✓" : ""}</span>
-        <span class="cal-task-title">${esc(t.title)}</span></button>`;
+        <span class="cal-task-title">${esc(t.title)}</span>
+        <span class="cal-task-status">${statusText}</span></button>`;
 }
 
 function renderStats(now) {
@@ -135,6 +143,15 @@ function renderTimeGrid(days, now) {
         ? a.toLocaleDateString(calendarLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
         : `${a.toLocaleDateString(calendarLocale(), { day: "numeric", month: "short" })} – ${b.toLocaleDateString(calendarLocale(), { day: "numeric", month: "short", year: "numeric" })}`;
 
+    if (window.matchMedia("(max-width: 767px)").matches) {
+        if (isDay) {
+            renderMobileAgenda(a, now);
+        } else {
+            renderMobileWeek(days, now);
+        }
+        return;
+    }
+
     const tasksByDay =
         days.map(d => tasksOf(iso(d)));
 
@@ -146,7 +163,7 @@ function renderTimeGrid(days, now) {
     let html = `<div class="cal-scroll"><div class="cal-grid ${isDay ? "day" : ""}" style="grid-template-columns:56px repeat(${days.length},1fr)"><div></div>`;
     days.forEach((d, index) => {
         const c = counts(tasksByDay[index], now);
-        html += `<div class="cal-head ${iso(d) === todayISO() ? "today" : ""}">${DOW[d.getDay()]}<b>${pad(d.getDate())}/${pad(d.getMonth() + 1)}</b><small>${c.done} ✓ · ${c.pend} pend. · ${c.overdue} atras.</small></div>`;
+        html += `<div class="cal-head ${iso(d) === todayISO() ? "today" : ""}">${DOW[d.getDay()]}<b>${pad(d.getDate())}/${pad(d.getMonth() + 1)}</b></div>`;
     });
     visibleHours.forEach(h => {
         html += `<div class="cal-hour">${pad(h)}:00</div>`;
@@ -157,6 +174,77 @@ function renderTimeGrid(days, now) {
         });
     });
     calBody.innerHTML = html + `</div></div>`;
+}
+
+function mobileTaskCard(task, now) {
+    const status = taskStatus(task, now);
+    const category = task.category ? esc(task.category) : "Tarefa";
+    const time = task.time || "--:--";
+    return `<button type="button" class="cal-mobile-task ${status}" data-open="${task.id}" data-date="${task.date}">
+        <span class="cal-mobile-task-time">${esc(time)}</span>
+        <span class="cal-mobile-task-copy">
+            <strong>${esc(task.title)}</strong>
+            <small>${category}</small>
+        </span>
+        <span class="cal-mobile-task-status">${status === "done" ? "Concluída" : status === "overdue" ? "Atrasada" : "Pendente"}</span>
+    </button>`;
+}
+
+function renderMobileWeek(days, now) {
+    const dates = days.map(iso);
+    const currentDate = iso(current);
+    if (!mobileSelectedDate || !dates.includes(mobileSelectedDate)) {
+        mobileSelectedDate = dates.includes(currentDate) ? currentDate : dates[0];
+    }
+
+    const dayStrip = days.map(d => {
+        const date = iso(d);
+        const active = date === mobileSelectedDate ? " active" : "";
+        const today = date === todayISO() ? " today" : "";
+        return `<button type="button" class="cal-mobile-day${active}${today}" data-select-day="${date}">
+            <span>${DOW[d.getDay()]}</span>
+            <strong>${d.getDate()}</strong>
+        </button>`;
+    }).join("");
+
+    const selected = parse(mobileSelectedDate);
+    const selectedTasks = tasksOf(mobileSelectedDate);
+    const agenda = selectedTasks.length
+        ? selectedTasks.map(task => mobileTaskCard(task, now)).join("")
+        : `<p class="cal-mobile-empty">Nenhuma tarefa para este dia.</p>`;
+
+    calBody.innerHTML = `
+        <div class="cal-mobile-days">${dayStrip}</div>
+        <section class="cal-mobile-agenda">
+            <div class="cal-mobile-agenda-head">
+                <div>
+                    <span>Agenda</span>
+                    <h3>${selected.toLocaleDateString(calendarLocale(), { weekday: "long", day: "numeric", month: "long" })}</h3>
+                </div>
+                <strong>${selectedTasks.length}</strong>
+            </div>
+            <div class="cal-mobile-task-list">${agenda}</div>
+        </section>`;
+}
+
+function renderMobileAgenda(day, now) {
+    const date = iso(day);
+    const list = tasksOf(date);
+    const agenda = list.length
+        ? list.map(task => mobileTaskCard(task, now)).join("")
+        : `<p class="cal-mobile-empty">Nenhuma tarefa para este dia.</p>`;
+
+    calBody.innerHTML = `
+        <section class="cal-mobile-agenda cal-mobile-day-agenda">
+            <div class="cal-mobile-agenda-head">
+                <div>
+                    <span>Agenda</span>
+                    <h3>${day.toLocaleDateString(calendarLocale(), { weekday: "long", day: "numeric", month: "long" })}</h3>
+                </div>
+                <strong>${list.length}</strong>
+            </div>
+            <div class="cal-mobile-task-list">${agenda}</div>
+        </section>`;
 }
 
 function render() {
@@ -199,15 +287,27 @@ document.getElementById("calViews").addEventListener("click", e => {
     view = b.dataset.view; render();
 });
 function shift(dir) {
+    mobileSelectedDate = null;
     if (view === "month") current = new Date(current.getFullYear(), current.getMonth() + dir, 1);
     else current = addDays(current, dir * (view === "week" ? 7 : 1));
     render();
 }
 document.getElementById("calPrev").onclick = () => shift(-1);
 document.getElementById("calNext").onclick = () => shift(1);
-document.getElementById("calToday").onclick = () => { current = new Date(); current.setHours(0, 0, 0, 0); render(); };
+document.getElementById("calToday").onclick = () => {
+    current = new Date();
+    current.setHours(0, 0, 0, 0);
+    mobileSelectedDate = null;
+    render();
+};
 
 calBody.addEventListener("click", e => {
+    const selectedDay = e.target.closest("[data-select-day]");
+    if (selectedDay) {
+        mobileSelectedDate = selectedDay.dataset.selectDay;
+        render();
+        return;
+    }
     const t = e.target.closest("[data-open]");
     if (t) { openDay(t.dataset.date); return; }
     const d = e.target.closest("[data-day]");
@@ -220,5 +320,12 @@ calModal.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 window.addEventListener("storage", () => { tasks = obterTarefasUsuario(); render(); });
+
+const calendarMedia = window.matchMedia("(max-width: 767px)");
+if (calendarMedia.addEventListener) {
+    calendarMedia.addEventListener("change", render);
+} else {
+    calendarMedia.addListener(render);
+}
 
 render();

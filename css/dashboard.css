@@ -549,6 +549,10 @@
     box-shadow: 0 8px 30px rgba(35, 37, 55, 0.04);
 }
 
+.mobile-task-summary {
+    display: none;
+}
+
 
 /* ================================================= */
 /* CABEÇALHO DOS CARDS */
